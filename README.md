@@ -1,3 +1,79 @@
+# Task 1 — Deviathon 2.0 Hackathon Landing Page
+
+## Overview
+
+A fully responsive, single-page landing site for **Deviathon 2.0** — built from scratch using React with no pre-built UI templates or component libraries.
+
+---
+
+## Approach
+
+The page was designed around a **dark-first, terminal-inspired aesthetic** — fitting for a developer-focused hackathon. The visual language uses monospace type, grid overlays, and glowing accents to create an atmosphere that feels technical and energetic without being generic.
+
+### Tech Stack
+- **React** (Create React App)
+- **React Router DOM** — for navigation between the landing page and registration form
+- **Pure CSS** — all styles written from scratch inside a `<style>` tag as a JS string, scoped to the component
+- **Google Fonts** — Bebas Neue (display), Syne (body), JetBrains Mono (labels/code)
+- No external UI libraries, no templates
+
+### Structure
+The landing page is a single `LandingPage.jsx` component containing all five required sections:
+
+1. **Hero** — Event name, tagline, live countdown timer, and an "Apply Now" CTA that navigates to the registration form at `/register`
+2. **About** — Hackathon description with animated stat cards (48H, 500+, ₹2L+, 20+ mentors)
+3. **Timeline** — 4 milestones with a scroll-animated vertical line and staggered reveal
+4. **Sponsors** — Three sponsor tiers (Title, Gold, Community) with 7 dummy logos
+5. **FAQ** — 6 questions in an accordion format with smooth open/close animation
+
+### Bonus Features Implemented
+- **Dark / Light mode toggle** — switches CSS custom properties on `<html data-theme>`, persists for the session
+- **Scroll reveal animations** — `IntersectionObserver` adds a `.visible` class to elements as they enter the viewport
+- **Staggered hero entrance** — each hero element fades up with a CSS `animation-delay`
+- **Responsive hamburger menu** — collapses nav links on mobile with a slide-down drawer
+
+---
+
+## Assumptions
+
+- Sponsor logos are placeholder text since no real brand assets were provided; they are styled to look like real logo lockups.
+- The countdown target date is set to **June 7, 2025 at 09:00 AM** (the hackathon start date from the timeline). This can be changed by updating the `target` date in the `useEffect` inside `LandingPage.jsx`.
+- The "Apply Now" button links to the registration form (`/register`) which is Task 2 of this project — both tasks are combined into one React app.
+- No backend or form submission endpoint is connected; the registration API URL is a placeholder.
+
+---
+
+## Challenges Faced
+
+- **CSS scoping in React** — Since styles are injected as a raw string via `<style>{styles}</style>`, there is no automatic scoping. Class names were prefixed (e.g. `.rg-` for register, `.cd-` for countdown) to avoid collisions between the two pages.
+- **DOM manipulation in React** — The FAQ accordion, theme toggle, and hamburger rely on direct DOM manipulation via `useEffect`. Care was taken to add and remove all event listeners on cleanup to prevent memory leaks.
+- **Countdown display** — The countdown needed to be driven by `setInterval` inside `useEffect` while keeping the interval ref stable across renders. A `useRef` was used to store the interval ID so it could be cleared on unmount.
+- **`cat` command issue** — During development, terminal `cat` commands were accidentally written into source files instead of being run in the shell, causing ESLint parse errors. Files had to be manually recreated with clean content.
+
+---
+
+## How to Run
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server
+npm start
+
+# Visit
+http://localhost:3000
+```
+
+## File Structure
+
+```
+src/
+├── App.js           # Router — / → LandingPage, /register → Register
+├── LandingPage.jsx  # Task 1 — Full hackathon landing page
+└── Register.jsx     # Task 2 — Fixed registration form
+```
+
 # Task 2 — Debug & Fix Registration Form
 
 ## Approach
