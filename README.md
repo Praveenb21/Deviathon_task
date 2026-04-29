@@ -1,70 +1,39 @@
-# Getting Started with Create React App
+# Task 2 — Debug & Fix Registration Form
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Approach
 
-## Available Scripts
+I audited the original broken component against the 5 listed issues, applied targeted fixes directly in the source, then added a polished UI layer on top.
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## Bugs Fixed
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| # | Bug | Fix Applied |
+|---|-----|-------------|
+| 1 | **State overwrite** — `setForm({ name: e.target.value })` wiped `email` and `phone` on every keystroke | Spread previous state: `setForm(prev => ({ ...prev, name: e.target.value }))` |
+| 2 | **Missing `await`** — `const response = fetch(...)` stores a `Promise`, not a `Response`; `response.ok` is always `undefined` | Added `await` before `fetch(...)` |
+| 3 | **Missing `Content-Type` header** — server can't parse the JSON body without it | Added `headers: { "Content-Type": "application/json" }` to the fetch options |
+| 4 | **No validation** — form could be submitted empty or with invalid data | Added `validate()` helper with: empty-field checks, email regex, phone format regex; errors shown inline per field |
+| 5 | **No error handling** — crashes silently on network failure; raw `response.ok` check ignores server error messages | Wrapped call in `try/catch`; surfaces HTTP error codes and server-provided `message` fields; shows a friendly network-error message on connection failure |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## Assumptions
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- The API endpoint (`https://example.com/api/register`) returns JSON with an optional `message` field on errors.
+- Phone numbers can be in international or local format; a permissive regex is used (`7–15 digits`, optional `+`, spaces, dashes, parentheses).
+- No auth token is required for the API (none was present in the original).
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Challenges
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- **State shape on partial updates** — React's `useState` with objects doesn't auto-merge like `this.setState`; every handler must manually spread the previous state.
+- **Awaiting fetch vs. awaiting `.json()`** — two separate async steps; the original code missed the first one entirely.
+- **Graceful error messaging** — distinguishing network failures (caught by `catch`) from server-side failures (non-2xx `response.ok === false`) requires different handling paths.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+---
 
-### `npm run eject`
+## File
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+`Register.jsx` — single self-contained React component, no external dependencies beyond React itself and Google Fonts (loaded via CSS `@import`).
